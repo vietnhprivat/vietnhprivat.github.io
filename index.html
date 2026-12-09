@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viet Nguyen — Data engineering portfolio</title>
+<meta name="claude:search" content="Data engineering portfolio with two projects. tick-plant: continuous paper trading on live Coinbase BTC and ETH data with Kafka, Flink, ClickHouse, Dagster and NautilusTrader backtests. algo-repo: day-ahead electricity price forecasting with ENTSO-E data, ClickHouse, Prefect, LEAR, DNN and Transformer models, drift detection and Grafana monitoring. Dark page with top-down system diagrams and step lists.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineer's system overview for a recruiter, calm and exact
+   IDEA the architecture page of a trading engine's own site
+   PICTURE one centered top-down diagram per section, core engine in cyan
+   COLOUR near-black navy ground #0a0d12 with faint grid, white #f4f6f9 headers, grey #9aa1ab body, vivid cyan #00f0e1 accent
+   TYPE Inter for titles and body, IBM Plex Mono for diagram boxes and group labels
+   LAYOUT masthead, then one numbered block per project: title, subtitle, diagram, step list */
+:root{color-scheme:dark;--bg:#0a0d12;--white:#f4f6f9;--grey:#9aa1ab;--accent:#00f0e1;--line:#1d232b;--sans:"Inter",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);background-size:40px 40px;color:var(--grey);font:400 15px/1.6 var(--sans);overflow-x:clip}
+.masthead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;padding:14px max(4vw,16px);border-bottom:1px solid var(--line)}
+.masthead h1{font:600 20px/1.3 var(--sans);letter-spacing:-.01em;color:var(--white);margin:0}
+.masthead .slash{color:#3c4550;margin:0 4px}
+.masthead p{margin:0}
+section{padding:clamp(36px,5vw,80px) max(7vw,16px) clamp(44px,5.5vw,84px)}
+#architecture{padding-top:clamp(18px,2.2vw,32px)}
+.project+.project{border-top:1px solid #2c343e;margin-top:clamp(24px,3vw,48px);padding-top:clamp(56px,7vw,110px)}
+.inner{max-width:1140px;margin:0 auto}
+h2{font:600 clamp(24px,2.3vw,34px)/1.2 var(--sans);letter-spacing:-.02em;color:var(--white);text-align:center;margin:0;text-wrap:balance}
+h2 .idx{color:var(--accent);margin-right:.45em}
+.lede{text-align:center;margin:10px auto 0;max-width:68ch;text-wrap:balance}
+#architecture .lede{max-width:none}
+figure{margin:0}
+.dgwrap{overflow-x:auto;margin-top:clamp(22px,2.8vw,40px)}
+.dg{display:block;width:100%;max-width:880px;height:auto;margin:0 auto;min-width:600px}
+#arch{max-height:calc(100svh - 300px)}
+.dg .group rect{fill:rgba(255,255,255,.015);stroke:#39424d;stroke-width:1.1;stroke-dasharray:5 4}
+.dg .group text{font:500 12.5px var(--mono);letter-spacing:.16em;fill:#7d8590}
+.dg .box{fill:#12161c;stroke:#252c35;stroke-width:1}
+.dg .core .box{fill:#04292c;fill-opacity:.85;stroke:#00a39a;stroke-width:1.2}
+.dg .head{font:500 14px var(--mono);letter-spacing:.07em;fill:var(--white)}
+.dg .core .head{fill:var(--accent)}
+.dg .sub{font:500 12px var(--mono);fill:var(--grey)}
+.dg .flow{fill:none;stroke:#333b45;stroke-width:1.3;stroke-linejoin:round}
+.dg .port{fill:var(--accent)}
+.dg .pulse .core-dot{fill:#7d8590;fill-opacity:.65}
+@media(prefers-reduced-motion:reduce){.dg .pulses{display:none}}
+.dg .arrowhead{fill:var(--accent);fill-opacity:.85}
+.legend{display:flex;justify-content:center;gap:36px;margin-top:20px;padding-top:18px;border-top:1px solid var(--line);font:500 12px var(--mono);color:var(--grey)}
+.legend span{display:inline-flex;align-items:center;gap:10px}
+.legend i{display:inline-block}
+.legend .d{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px rgba(0,240,225,.7)}
+.legend .c{width:16px;height:16px;border-radius:4px;background:#04292c;border:1px solid #00a39a}
+.steps{list-style:none;max-width:820px;margin:clamp(28px,3.5vw,44px) auto 0;padding:0}
+.steps li{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr);gap:0 14px;padding-bottom:12px}
+.steps li:not(:last-child)::before{content:"";position:absolute;left:11.5px;top:24px;bottom:0;width:1px;background:#0b4f4c}
+.steps .num{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#062327;border:1px solid #00a39a;font:500 11px var(--mono);color:var(--accent)}
+.steps h3,.readmore-title{font:600 15.5px/1.55 var(--sans);color:var(--white);letter-spacing:-.005em}
+.steps h3{display:inline;margin:0 .55em 0 0}
+.readmore-title{margin:0 0 6px}
+.steps p{display:inline;margin:0}
+.links{text-align:center;margin:8px 0 0;font:500 12.5px var(--mono)}
+.links a{color:var(--grey);text-decoration:none;border-bottom:1px solid #2c343e;padding-bottom:1px}
+.links a:hover{color:var(--white);border-color:var(--accent)}
+.links .arrow{color:var(--accent)}
+.links .sep{margin:0 12px;color:#2c343e}
+.readmore{max-width:820px;margin:18px auto 0}
+.readmore-body{position:relative;text-align:left}
+.readmore-body p{margin:0 0 12px}
+.readmore-body p:last-child{margin-bottom:0}
+.js .readmore-body{max-height:7.2em;overflow:hidden;transition:max-height .4s ease}
+.js .readmore-body::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3.2em;background:linear-gradient(rgba(10,13,18,0),var(--bg));pointer-events:none;transition:opacity .25s}
+.js .readmore.open .readmore-body::after{opacity:0}
+.readmore-toggle{display:none}
+.js .readmore-toggle{display:block;margin:12px auto 0;background:none;border:0;border-bottom:1px solid #2c343e;border-radius:0;padding:0 0 1px;font:500 12.5px var(--mono);color:var(--grey);cursor:pointer}
+.readmore-toggle:hover{color:var(--white);border-color:var(--accent)}
+.readmore-toggle:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+.readmore-toggle .arrow{display:inline-block;color:var(--accent);transition:transform .2s}
+.readmore.open .readmore-toggle .arrow{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){.js .readmore-body,.js .readmore-body::after,.readmore-toggle .arrow{transition:none}}
+footer a{color:var(--grey);text-decoration:none;border-bottom:1px solid #2c343e}
+footer a:hover{color:var(--white);border-color:var(--accent)}
+.stack{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:880px;margin:20px auto 0;padding:18px 0 0;border-top:1px solid var(--line)}
+.stack li{font:500 12px var(--mono);color:var(--grey);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+footer{border-top:1px solid var(--line);padding:22px max(4vw,16px);text-align:center;font:500 13px var(--mono);color:var(--grey)}
+@media(max-width:860px){#arch{max-height:none}}
+</style>
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+
+<header class="masthead">
+  <h1>Viet Nguyen <span class="slash">/</span> Portfolio</h1>
+  <p>Data engineering projects</p>
+</header>
+
+<section id="architecture" class="project">
+<div class="inner">
+  <h2><span class="idx">01</span>Continuous trading platform on live market data</h2>
+  <p class="lede">A self-hosted platform turning live Coinbase BTC and ETH data into features, models, signals and paper trades.</p>
+  <p class="links"><a href="https://github.com/vietnhprivat/tick-plant" target="_blank" rel="noopener">GitHub <span class="arrow">↗</span></a></p>
+  <figure class="dgwrap">
+<svg class="dg" id="arch" viewBox="0 0 1056 520" role="img" aria-label="Architecture: Coinbase streams into Kafka, the core event log. Under Kafka, ClickHouse stores every topic and Flink computes features that flow back to Kafka. On the left, Dagster backfills ClickHouse from the Coinbase REST API and writes the Parquet lake. On the right, the signal service reads live features and the paper trader trades its signals. Along the bottom, NautilusTrader backtests on the lake and Streamlit shows backtests and live PnL.">
+  <defs>
+    <marker id="a-arrow" viewBox="0 0 8 6" refX="7" refY="3" markerWidth="8" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><polygon class="arrowhead" points="0 0, 8 3, 0 6"/></marker>
+    <marker id="a-dot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse"><circle class="port" cx="4" cy="4" r="2.8"/></marker>
+    <filter id="a-glow" x="-20%" y="-30%" width="140%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#00f0e1" flood-opacity=".16"/></filter>
+  </defs>
+  <g id="arch-groups">
+  <g id="g-batch" class="group">
+    <rect x="10" y="108" width="218" height="246" rx="12"/>
+    <text x="26" y="128">BATCH</text>
+  </g>
+  <g id="g-live-trading" class="group">
+    <rect x="828" y="108" width="218" height="246" rx="12"/>
+    <text x="844" y="128">LIVE TRADING</text>
+  </g>
+  <g id="g-research" class="group">
+    <rect x="317" y="408" width="452" height="100" rx="12"/>
+    <text x="333" y="428">RESEARCH</text>
+  </g>
+  </g>
+  <g id="n-coinbase" class="node plain">
+    <rect class="box" x="443" y="16" width="200" height="60" rx="8"/>
+    <text class="head" x="543" y="43" text-anchor="middle">COINBASE</text>
+    <text class="sub" x="543" y="62" text-anchor="middle">websocket · rest</text>
+  </g>
+  <g id="n-kafka" class="node core">
+    <rect class="box" x="298" y="136" width="490" height="72" rx="8" filter="url(#a-glow)"/>
+    <text class="head" x="543" y="169" text-anchor="middle">KAFKA</text>
+    <text class="sub" x="543" y="188" text-anchor="middle">event log · 7-day replay</text>
+  </g>
+  <g id="n-clickhouse" class="node core">
+    <rect class="box" x="298" y="274" width="230" height="72" rx="8" filter="url(#a-glow)"/>
+    <text class="head" x="413" y="307" text-anchor="middle">CLICKHOUSE</text>
+    <text class="sub" x="413" y="326" text-anchor="middle">serving store</text>
+  </g>
+  <g id="n-flink" class="node core">
+    <rect class="box" x="558" y="274" width="230" height="72" rx="8" filter="url(#a-glow)"/>
+    <text class="head" x="673" y="307" text-anchor="middle">FLINK</text>
+    <text class="sub" x="673" y="326" text-anchor="middle">bars · spreads · features</text>
+  </g>
+  <g id="n-dagster" class="node plain">
+    <rect class="box" x="24" y="142" width="190" height="60" rx="8"/>
+    <text class="head" x="119" y="169" text-anchor="middle">DAGSTER</text>
+    <text class="sub" x="119" y="188" text-anchor="middle">backfill · export</text>
+  </g>
+  <g id="n-lake" class="node plain">
+    <rect class="box" x="24" y="280" width="190" height="60" rx="8"/>
+    <text class="head" x="119" y="307" text-anchor="middle">PARQUET LAKE</text>
+    <text class="sub" x="119" y="326" text-anchor="middle">daily partitions</text>
+  </g>
+  <g id="n-signals" class="node plain">
+    <rect class="box" x="842" y="142" width="190" height="60" rx="8"/>
+    <text class="head" x="937" y="169" text-anchor="middle">SIGNAL SERVICE</text>
+    <text class="sub" x="937" y="188" text-anchor="middle">ridge model</text>
+  </g>
+  <g id="n-paper" class="node plain">
+    <rect class="box" x="842" y="280" width="190" height="60" rx="8"/>
+    <text class="head" x="937" y="307" text-anchor="middle">PAPER TRADER</text>
+    <text class="sub" x="937" y="326" text-anchor="middle">live fills</text>
+  </g>
+  <g id="n-nautilus" class="node plain">
+    <rect class="box" x="333" y="436" width="180" height="60" rx="8"/>
+    <text class="head" x="423" y="463" text-anchor="middle">NAUTILUS</text>
+    <text class="sub" x="423" y="482" text-anchor="middle">backtests</text>
+  </g>
+  <g id="n-streamlit" class="node plain">
+    <rect class="box" x="573" y="436" width="180" height="60" rx="8"/>
+    <text class="head" x="663" y="463" text-anchor="middle">STREAMLIT</text>
+    <text class="sub" x="663" y="482" text-anchor="middle">research ui</text>
+  </g>
+  <!-- Connectors above the boxes so the port dots show whole; pulses ride on top -->
+  <g id="arch-flows">
+    <path id="f-coinbase-kafka" class="flow" data-from="n-coinbase" data-to="n-kafka" d="M543,76 C543,106 543,106 543,136" marker-start="url(#a-dot)" marker-end="url(#a-arrow)"/>
+    <path id="f-rest-dagster" class="flow" data-from="n-coinbase" data-to="n-dagster" d="M443,46 C264.8,46 119,89.2 119,142" marker-start="url(#a-dot)" marker-end="url(#a-arrow)"/>
+    <path id="f-kafka-clickhouse" class="flow" data-from="n-kafka" data-to="n-clickhouse" d="M413,208 C413,241 413,241 413,274" marker-start="url(#a-dot)" marker-end="url(#a-arrow)"/>
+    <path id="f-kafka-flink" class="flow" data-from="n-kafka" data-to="n-flink" d="M663,208 C663,241 663,241 663,274" marker-start="url(#a-dot)" marker-end="url(#a-arrow)"/>
+    <path id="f-flink-kafka" class="flow" data-from="n-flink" data-to="n-kafka" d="M683,274 C683,241 683,241 683,208" marker-start="url(#a-dot)" marker-end="url(#a-arrow)"/>
+    <path id="f-kafka-signals" class="flow" data-from="n-kafka" data-to="n-signals" d="M788,172 C815,172 815,172 842,172" marker-start="url(#a-dot)" marker-end="url(#a-arrow)"/>
+    <path id="f-dagster-clickhouse" class="flow" data-from="n-dagster" data-to="n-clickhouse" d="M214,162 C265,162 265,298 298,298" marker-start="url(#a-dot)" marker-end="url(#a-arrow)"/>
+    <path id="f-clickhouse-dagster" class="flow" data-from="n-clickhouse" data-to="n-dagster" d="M298,322 C247,322 247,182 214,182" marker-start="url(#a-dot)" marker-end="url(#a-arrow)"/>
+    <path id="f-dagster-lake" class="flow" data-from="n-dagster" data-to="n-lake" d="M119,202 C119,241 119,241 119,280" marker-start="url(#a-dot)" marker-end="url(#a-arrow)"/>
+    <path id="f-signals-paper" class="flow" data-from="n-signals" data-to="n-paper" d="M937,202 C937,241 937,241 937,280" marker-start="url(#a-dot)" marker-end="url(#a-arrow)"/>
+    <path id="f-lake-nautilus" class="flow" data-from="n-lake" data-to="n-nautilus" d="M119,340 C119,409.3 215.3,466 333,466" marker-start="url(#a-dot)" marker-end="url(#a-arrow)"/>
+    <path id="f-nautilus-streamlit" class="flow" data-from="n-nautilus" data-to="n-streamlit" d="M513,466 C543,466 543,466 573,466" marker-start="url(#a-dot)" marker-end="url(#a-arrow)"/>
+    <path id="f-paper-streamlit" class="flow" data-from="n-paper" data-to="n-streamlit" d="M937,340 C937,409.3 854.2,466 753,466" marker-start="url(#a-dot)" marker-end="url(#a-arrow)"/>
+  </g>
+  <g id="arch-pulses" class="pulses" aria-hidden="true">
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="1.52s" begin="-0.00s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#f-coinbase-kafka"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="1.52s" begin="-0.00s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="8.95s" begin="-5.53s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#f-rest-dagster"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="8.95s" begin="-5.53s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="8.95s" begin="-1.06s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#f-rest-dagster"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="8.95s" begin="-1.06s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="1.67s" begin="-0.39s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#f-kafka-clickhouse"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="1.67s" begin="-0.39s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="1.67s" begin="-1.42s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#f-kafka-flink"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="1.67s" begin="-1.42s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="1.67s" begin="-0.79s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#f-flink-kafka"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="1.67s" begin="-0.79s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="1.36s" begin="-0.12s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#f-kafka-signals"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="1.36s" begin="-0.12s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="4.27s" begin="-3.02s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#f-dagster-clickhouse"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="4.27s" begin="-3.02s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="4.35s" begin="-1.42s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#f-clickhouse-dagster"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="4.35s" begin="-1.42s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="1.97s" begin="-1.86s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#f-dagster-lake"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="1.97s" begin="-1.86s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="1.97s" begin="-1.11s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#f-signals-paper"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="1.97s" begin="-1.11s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="6.85s" begin="-1.23s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#f-lake-nautilus"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="6.85s" begin="-1.23s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="6.85s" begin="-4.66s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#f-lake-nautilus"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="6.85s" begin="-4.66s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="1.52s" begin="-1.21s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#f-nautilus-streamlit"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="1.52s" begin="-1.21s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="6.20s" begin="-2.58s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#f-paper-streamlit"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="6.20s" begin="-2.58s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="6.20s" begin="-5.68s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#f-paper-streamlit"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="6.20s" begin="-5.68s" repeatCount="indefinite"/></g>
+  </g>
+</svg>
+  </figure>
+  <div class="legend"><span><i class="d"></i>Data flow</span><span><i class="c"></i>Core engine</span></div>
+<ol class="steps">
+  <li><span class="num">1</span><div><h3>Stream into Kafka</h3><p>Coinbase quotes and trades arrive over WebSocket, replayed trades are dropped by trade id, and Kafka keeps 7 days of market data so any consumer can be rebuilt by replay.</p></div></li>
+  <li><span class="num">2</span><div><h3>Compute live features</h3><p>Flink builds bars, spreads and 10 s features on event time with 5 s watermarks, checkpoints its state every 10 s and writes the results back to Kafka.</p></div></li>
+  <li><span class="num">3</span><div><h3>Serve from ClickHouse</h3><p>A batching sink loads every topic into ClickHouse. Delivery is at-least-once, and ReplacingMergeTree collapses duplicates, so replays are harmless.</p></div></li>
+  <li><span class="num">4</span><div><h3>Build the lake</h3><p>Dagster backfills trade gaps from Coinbase REST, found through consecutive trade ids, and exports each day to the Parquet lake once the data is complete, with row-count checks.</p></div></li>
+  <li><span class="num">5</span><div><h3>Train the model</h3><p>A Ridge model per symbol is retrained daily on the lake, with exact 60 s labels and a purged, time-ordered holdout.</p></div></li>
+  <li><span class="num">6</span><div><h3>Trade live</h3><p>The signal service scores live features with the newest Ridge model. The paper trader trades them with a 2 bp threshold and $1 positions, filling at the first real trade at or after window start + 20 s, the p99 of the live signal lag.</p></div></li>
+  <li><span class="num">7</span><div><h3>Backtest and review</h3><p>NautilusTrader backtests the same rule on the lake with the same timing module, and a parity test checks both paths pick the same models, fill times and sides. Streamlit shows live PnL, backtests, the model and signal statistics.</p></div></li>
+</ol>
+  <div class="readmore">
+  <h3 class="readmore-title">About</h3>
+  <div class="readmore-body" id="more-tick-plant">
+    <p>tick-plant is a self-hosted platform that captures Coinbase BTC and ETH quotes and trades in real time and turns them into features, a model, live signals and paper trades. It is a platform project: no real orders are ever placed, and the whole stack runs on Docker Compose with uv-managed Python.</p>
+    <p>A producer streams the Coinbase WebSocket into Kafka, which keeps 7 days of market data as a replayable log. PyFlink jobs compute 1 minute bars, spreads and 10 second features on exchange event time with watermarks, so results do not depend on when messages arrive. Their state is checkpointed, and a restart restores each job from its latest savepoint or retained checkpoint. A sink loads every topic into ClickHouse with at-least-once delivery, and ReplacingMergeTree tables collapse the duplicates.</p>
+    <p>Dagster runs the batch side. It finds missing trades through gaps in consecutive trade ids, backfills them from the REST API, and exports each UTC day to a Parquet lake only once the data is complete, rebuilding any day a later backfill changes.</p>
+    <p>A Ridge model is retrained daily on the 10 second features. A signal service scores live features with it, and a paper trader acts on the signals, filling at the first real trade at least 20 seconds after the window opens, which covers the p99 of the live signal lag. A NautilusTrader backtest shares the same timing module and model choice, and a parity test checks that both paths pick the same models, fill times and sides.</p>
+    <p>Prometheus, Grafana, Loki and Alloy monitor the stack. The model is a deliberately simple baseline: it exists to exercise the training, serving and backtesting path end to end.</p>
+  </div>
+  <button type="button" class="readmore-toggle" aria-expanded="false" aria-controls="more-tick-plant"><span class="label">Read more</span> <span class="arrow" aria-hidden="true">↓</span></button>
+</div>
+</div>
+</section>
+
+<section id="algo-repo" class="project">
+<div class="inner">
+  <h2><span class="idx">02</span>Day-ahead price forecasting infrastructure</h2>
+  <p class="lede">Scheduled flows on one Docker Compose host ingest ENTSO-E data, forecast tomorrow's prices for European markets, score yesterday's forecasts and retrain when the data drifts.</p>
+  <p class="links"><a href="https://github.com/vietnhprivat/algo-repo" target="_blank" rel="noopener">GitHub <span class="arrow">↗</span></a></p>
+  <figure class="dgwrap">
+<svg class="dg" id="algo-graph" viewBox="0 0 1000 560" role="img" aria-label="algo-repo system design: the ENTSO-E API feeds an hourly ingestion flow. Prefect flows for ingestion, daily forecasts, drift detection and reconciliation each read and write ClickHouse. Drift triggers a retrain of the forecast; drift and reconciliation alert Slack. Grafana reads ClickHouse and Loki logs; every flow logs to Loki and tracks experiments in W&B.">
+  <defs>
+    <marker id="e-arrow" viewBox="0 0 8 6" refX="7" refY="3" markerWidth="8" markerHeight="6" markerUnits="userSpaceOnUse" orient="auto"><polygon class="arrowhead" points="0 0, 8 3, 0 6"/></marker>
+    <marker id="e-dot" viewBox="0 0 8 8" refX="4" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse"><circle class="port" cx="4" cy="4" r="2.8"/></marker>
+    <filter id="e-glow" x="-20%" y="-30%" width="140%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="8" flood-color="#00f0e1" flood-opacity=".16"/></filter>
+  </defs>
+  <g id="algo-graph-groups">
+  <g id="g-algo-flows" class="group">
+    <rect x="35" y="116" width="930" height="116" rx="12"/>
+    <text x="51" y="136">PREFECT</text>
+  </g>
+  <g id="g-algo-observability" class="group">
+    <rect x="120" y="428" width="760" height="116" rx="12"/>
+    <text x="136" y="448">OBSERVABILITY</text>
+  </g>
+  </g>
+  <g id="e-entsoe" class="node plain">
+    <rect class="box" x="55" y="16" width="200" height="60" rx="8"/>
+    <text class="head" x="155" y="43" text-anchor="middle">ENTSO-E API</text>
+    <text class="sub" x="155" y="62" text-anchor="middle">prices · load · renewables</text>
+  </g>
+  <g id="e-slack" class="node plain">
+    <rect class="box" x="630" y="16" width="200" height="60" rx="8"/>
+    <text class="head" x="730" y="43" text-anchor="middle">SLACK</text>
+    <text class="sub" x="730" y="62" text-anchor="middle">alerts</text>
+  </g>
+  <g id="e-ingestion" class="node plain">
+    <rect class="box" x="55" y="148" width="200" height="60" rx="8"/>
+    <text class="head" x="155" y="175" text-anchor="middle">INGESTION</text>
+    <text class="sub" x="155" y="194" text-anchor="middle">hourly · 7 zones</text>
+  </g>
+  <g id="e-forecast" class="node plain">
+    <rect class="box" x="285" y="148" width="200" height="60" rx="8"/>
+    <text class="head" x="385" y="175" text-anchor="middle">FORECAST</text>
+    <text class="sub" x="385" y="194" text-anchor="middle">lear · dnn · transformer</text>
+  </g>
+  <g id="e-drift" class="node plain">
+    <rect class="box" x="515" y="148" width="200" height="60" rx="8"/>
+    <text class="head" x="615" y="175" text-anchor="middle">DRIFT</text>
+    <text class="sub" x="615" y="194" text-anchor="middle">ks test · retrain</text>
+  </g>
+  <g id="e-reconcile" class="node plain">
+    <rect class="box" x="745" y="148" width="200" height="60" rx="8"/>
+    <text class="head" x="845" y="175" text-anchor="middle">RECONCILE</text>
+    <text class="sub" x="845" y="194" text-anchor="middle">actuals · mae · smape</text>
+  </g>
+  <g id="e-clickhouse" class="node core">
+    <rect class="box" x="55" y="298" width="890" height="72" rx="8" filter="url(#e-glow)"/>
+    <text class="head" x="500" y="331" text-anchor="middle">CLICKHOUSE</text>
+    <text class="sub" x="500" y="350" text-anchor="middle">prices · forecasts · runs · drift reports</text>
+  </g>
+  <g id="e-loki" class="node plain">
+    <rect class="box" x="140" y="460" width="200" height="60" rx="8"/>
+    <text class="head" x="240" y="487" text-anchor="middle">LOKI</text>
+    <text class="sub" x="240" y="506" text-anchor="middle">flow logs</text>
+  </g>
+  <g id="e-grafana" class="node plain">
+    <rect class="box" x="400" y="460" width="200" height="60" rx="8"/>
+    <text class="head" x="500" y="487" text-anchor="middle">GRAFANA</text>
+    <text class="sub" x="500" y="506" text-anchor="middle">dashboards · alerts</text>
+  </g>
+  <g id="e-wandb" class="node plain">
+    <rect class="box" x="660" y="460" width="200" height="60" rx="8"/>
+    <text class="head" x="760" y="487" text-anchor="middle">W&amp;B</text>
+    <text class="sub" x="760" y="506" text-anchor="middle">experiments</text>
+  </g>
+  <!-- Connectors above the boxes so the port dots show whole; pulses ride on top -->
+  <g id="algo-graph-flows">
+    <path id="e-entsoe-ingestion" class="flow" data-from="e-entsoe" data-to="e-ingestion" d="M155,76 C155,112 155,112 155,148" marker-start="url(#e-dot)" marker-end="url(#e-arrow)"/>
+    <path id="e-ingestion-clickhouse" class="flow" data-from="e-ingestion" data-to="e-clickhouse" d="M155,208 C155,253 155,253 155,298" marker-start="url(#e-dot)" marker-end="url(#e-arrow)"/>
+    <path id="e-clickhouse-forecast" class="flow" data-from="e-clickhouse" data-to="e-forecast" d="M352,298 C352,253 352,253 352,208" marker-start="url(#e-dot)" marker-end="url(#e-arrow)"/>
+    <path id="e-forecast-clickhouse" class="flow" data-from="e-forecast" data-to="e-clickhouse" d="M418,208 C418,253 418,253 418,298" marker-start="url(#e-dot)" marker-end="url(#e-arrow)"/>
+    <path id="e-clickhouse-drift" class="flow" data-from="e-clickhouse" data-to="e-drift" d="M582,298 C582,253 582,253 582,208" marker-start="url(#e-dot)" marker-end="url(#e-arrow)"/>
+    <path id="e-drift-clickhouse" class="flow" data-from="e-drift" data-to="e-clickhouse" d="M648,208 C648,253 648,253 648,298" marker-start="url(#e-dot)" marker-end="url(#e-arrow)"/>
+    <path id="e-clickhouse-reconcile" class="flow" data-from="e-clickhouse" data-to="e-reconcile" d="M812,298 C812,253 812,253 812,208" marker-start="url(#e-dot)" marker-end="url(#e-arrow)"/>
+    <path id="e-reconcile-clickhouse" class="flow" data-from="e-reconcile" data-to="e-clickhouse" d="M878,208 C878,253 878,253 878,298" marker-start="url(#e-dot)" marker-end="url(#e-arrow)"/>
+    <path id="e-drift-forecast" class="flow" data-from="e-drift" data-to="e-forecast" d="M515,178 C500,178 500,178 485,178" marker-start="url(#e-dot)" marker-end="url(#e-arrow)"/>
+    <path id="e-drift-slack" class="flow" data-from="e-drift" data-to="e-slack" d="M615,148 C615,112 697,112 697,76" marker-start="url(#e-dot)" marker-end="url(#e-arrow)"/>
+    <path id="e-reconcile-slack" class="flow" data-from="e-reconcile" data-to="e-slack" d="M845,148 C845,112 763,112 763,76" marker-start="url(#e-dot)" marker-end="url(#e-arrow)"/>
+    <path id="e-clickhouse-grafana" class="flow" data-from="e-clickhouse" data-to="e-grafana" d="M500,370 C500,415 500,415 500,460" marker-start="url(#e-dot)" marker-end="url(#e-arrow)"/>
+    <path id="e-loki-grafana" class="flow" data-from="e-loki" data-to="e-grafana" d="M340,490 C370,490 370,490 400,490" marker-start="url(#e-dot)" marker-end="url(#e-arrow)"/>
+    <path id="e-flows-loki" class="flow" data-from="g-algo-flows" data-to="e-loki" d="M35,174 C0,174 0,490 140,490" marker-start="url(#e-dot)" marker-end="url(#e-arrow)"/>
+    <path id="e-flows-wandb" class="flow" data-from="g-algo-flows" data-to="e-wandb" d="M965,174 C1000,174 1000,490 860,490" marker-start="url(#e-dot)" marker-end="url(#e-arrow)"/>
+  </g>
+  <g id="algo-graph-pulses" class="pulses" aria-hidden="true">
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="1.82s" begin="-0.00s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#e-entsoe-ingestion"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="1.82s" begin="-0.00s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="2.27s" begin="-1.40s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#e-ingestion-clickhouse"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="2.27s" begin="-1.40s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="2.27s" begin="-0.54s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#e-clickhouse-forecast"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="2.27s" begin="-0.54s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="2.27s" begin="-1.94s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#e-forecast-clickhouse"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="2.27s" begin="-1.94s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="2.27s" begin="-1.07s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#e-clickhouse-drift"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="2.27s" begin="-1.07s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="2.27s" begin="-0.20s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#e-drift-clickhouse"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="2.27s" begin="-0.20s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="2.27s" begin="-1.61s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#e-clickhouse-reconcile"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="2.27s" begin="-1.61s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="2.27s" begin="-0.74s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#e-reconcile-clickhouse"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="2.27s" begin="-0.74s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="1.25s" begin="-1.18s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#e-drift-forecast"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="1.25s" begin="-1.18s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="2.92s" begin="-1.64s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#e-drift-slack"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="2.92s" begin="-1.64s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="2.92s" begin="-0.52s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#e-reconcile-slack"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="2.92s" begin="-0.52s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="2.27s" begin="-1.81s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#e-clickhouse-grafana"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="2.27s" begin="-1.81s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="1.52s" begin="-0.63s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#e-loki-grafana"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="1.52s" begin="-0.63s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="9.56s" begin="-0.32s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#e-flows-loki"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="9.56s" begin="-0.32s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="9.56s" begin="-5.10s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#e-flows-loki"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="9.56s" begin="-5.10s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="9.56s" begin="-6.23s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#e-flows-wandb"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="9.56s" begin="-6.23s" repeatCount="indefinite"/></g>
+    <g class="pulse" opacity="0"><circle class="core-dot" r="1.9"/><animateMotion dur="9.56s" begin="-1.45s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.72;1" calcMode="linear"><mpath href="#e-flows-wandb"/></animateMotion><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.62;0.72;1" dur="9.56s" begin="-1.45s" repeatCount="indefinite"/></g>
+  </g>
+</svg>
+  </figure>
+  <ul class="stack"><li>Python 3.13</li><li>uv</li><li>ClickHouse</li><li>Prefect 3</li><li>Docker Compose</li><li>scikit-learn</li><li>PyTorch Lightning</li><li>Optuna</li><li>Evidently</li><li>Grafana</li><li>Loki</li><li>W&amp;B</li><li>GitHub Actions</li><li>Tailscale</li></ul>
+<ol class="steps">
+  <li><span class="num">1</span><div><h3>Ingest ENTSO-E hourly</h3><p>Every hour, Prefect fetches the last 48 h of prices, load, wind/solar and generation for 7 bidding zones into ClickHouse, where reruns are idempotent.</p></div></li>
+  <li><span class="num">2</span><div><h3>Model the price</h3><p>LEAR, a Lasso ensemble over several calibration windows, runs next to DNN and Transformer models in PyTorch Lightning, with the DNN tuned by Optuna.</p></div></li>
+  <li><span class="num">3</span><div><h3>Forecast day-ahead</h3><p>At 06:00 UTC, one flow per model and market (DK1, DE) retrains and stores tomorrow's prices.</p></div></li>
+  <li><span class="num">4</span><div><h3>Reconcile against actuals</h3><p>At 18:00 UTC, forecasts are scored against published prices with MAE, RMSE and sMAPE, and Slack is alerted when MAE passes 1.5x its 30-day median.</p></div></li>
+  <li><span class="num">5</span><div><h3>Detect drift and retrain</h3><p>At 19:00 UTC, Evidently compares the last 7 days with the 90 before using a KS test. Drift alerts Slack and can trigger a retrain, recorded as an audit row.</p></div></li>
+  <li><span class="num">6</span><div><h3>Monitor and deploy</h3><p>Grafana dashboards and alert rules read ClickHouse and Loki logs, W&amp;B tracks experiments and live accuracy, and GitHub Actions redeploys over Tailscale on merge.</p></div></li>
+</ol>
+  <div class="readmore">
+  <h3 class="readmore-title">About</h3>
+  <div class="readmore-body" id="more-algo-repo">
+    <p>algo-repo forecasts day-ahead electricity prices for European bidding zones and runs the whole model lifecycle on a single Docker Compose host, built around one store, ClickHouse, and one orchestrator, Prefect.</p>
+    <p>Every hour, an ingestion flow per bidding zone pulls the last 48 hours of prices, load, wind and solar, and generation forecasts from the ENTSO-E Transparency Platform through a rate-limited client and writes them to ClickHouse. ReplacingMergeTree tables make reruns idempotent, so a failed flow can simply be retried.</p>
+    <p>Each morning, a forecast flow per model and market trains and predicts tomorrow's prices. The baseline is LEAR, a Lasso autoregressive ensemble averaged over several calibration windows; DNN and Transformer models in PyTorch Lightning run next to it, with the DNN tuned by Optuna. Prefect starts every flow run in its own short-lived container built from the project image.</p>
+    <p>In the evening, a reconciliation flow matches the forecasts to published prices, stores MAE, RMSE and sMAPE, and alerts Slack when accuracy degrades. A drift flow runs an Evidently KS test on the last 7 days against the 90 before and can trigger a retrain, recorded as an audit row.</p>
+    <p>Grafana dashboards and provisioned alert rules read ClickHouse and Loki logs, and W&amp;B tracks experiments and live accuracy. Pull requests run pytest and ruff in GitHub Actions, and a merge to main rebuilds the image on the host over Tailscale, redeploys the flows and runs a smoke forecast.</p>
+  </div>
+  <button type="button" class="readmore-toggle" aria-expanded="false" aria-controls="more-algo-repo"><span class="label">Read more</span> <span class="arrow" aria-hidden="true">↓</span></button>
+</div>
+</div>
+</section>
+
+<footer>Viet Nguyen · <a href="https://github.com/vietnhprivat" target="_blank" rel="noopener">GitHub</a></footer>
+
+<script>
+for (const toggle of document.querySelectorAll(".readmore-toggle")) {
+  const body = document.getElementById(toggle.getAttribute("aria-controls"));
+  const label = toggle.querySelector(".label");
+  body.addEventListener("transitionend", (event) => {
+    if (event.propertyName === "max-height" && toggle.getAttribute("aria-expanded") === "true") {
+      body.style.maxHeight = "none";
+    }
+  });
+  toggle.addEventListener("click", () => {
+    const open = toggle.getAttribute("aria-expanded") !== "true";
+    const instant = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.parentElement.classList.toggle("open", open);
+    label.textContent = open ? "Read less" : "Read more";
+    if (open) {
+      body.style.maxHeight = instant ? "none" : body.scrollHeight + "px";
+      return;
+    }
+    body.style.maxHeight = body.scrollHeight + "px";
+    body.offsetHeight;
+    body.style.maxHeight = "";
+  });
+}
+</script>
+</body>
+</html>
